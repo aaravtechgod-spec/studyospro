@@ -23,6 +23,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -48,6 +49,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           badge_key: string
           earned_at?: string
@@ -82,6 +84,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ai_feedback?: string | null
           created_at?: string
@@ -136,6 +139,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           blocker?: boolean
           confusing?: string | null
@@ -170,16 +174,17 @@ export type Database = {
           created_at: string
           day_number: number
           id: string
-          resources: Json
+          resources: NonNullable<Json>
           track: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
           day_number: number
           id?: string
-          resources?: Json
+          resources?: NonNullable<Json>
           track?: string
           user_id: string
         }
@@ -188,7 +193,7 @@ export type Database = {
           created_at?: string
           day_number?: number
           id?: string
-          resources?: Json
+          resources?: NonNullable<Json>
           track?: string
           user_id?: string
         }
@@ -203,6 +208,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           created_at?: string
@@ -229,11 +235,12 @@ export type Database = {
           created_at: string
           day_number: number
           id: string
-          questions: Json
+          questions: NonNullable<Json>
           score: number | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           answers?: Json | null
           attempts?: number
@@ -241,7 +248,7 @@ export type Database = {
           created_at?: string
           day_number: number
           id?: string
-          questions: Json
+          questions: NonNullable<Json>
           score?: number | null
           updated_at?: string
           user_id: string
@@ -253,7 +260,7 @@ export type Database = {
           created_at?: string
           day_number?: number
           id?: string
-          questions?: Json
+          questions?: NonNullable<Json>
           score?: number | null
           updated_at?: string
           user_id?: string
@@ -265,15 +272,16 @@ export type Database = {
           created_at: string
           day_number: number
           id: string
-          items: Json
+          items: NonNullable<Json>
           track: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_number: number
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           track?: string
           user_id: string
         }
@@ -281,7 +289,7 @@ export type Database = {
           created_at?: string
           day_number?: number
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           track?: string
           user_id?: string
         }
@@ -304,6 +312,7 @@ export type Database = {
           user_id: string
           vacation_until: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           daily_minutes?: number | null
@@ -349,6 +358,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_number: number
@@ -383,6 +393,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           created_at?: string
@@ -415,6 +426,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -441,6 +453,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -482,6 +495,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -531,6 +545,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           back: string
           created_at?: string
@@ -581,6 +596,7 @@ export type Database = {
           subject_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           created_at?: string
@@ -624,6 +640,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string
@@ -679,6 +696,7 @@ export type Database = {
           username: string | null
           xp: number
         }
+        ComputedFields: never
         Insert: {
           ai_board?: string
           ai_class?: string
@@ -739,6 +757,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -774,6 +793,7 @@ export type Database = {
           user_id: string
           xp_reward: number
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -822,6 +842,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -855,6 +876,7 @@ export type Database = {
           username: string | null
           xp: number | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           display_name?: string | null
