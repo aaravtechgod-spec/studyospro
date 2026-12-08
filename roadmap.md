@@ -1,6 +1,7 @@
 # Roadmap
 
 ## In progress
+2. **App responsiveness and dashboard reliability** — independent sidebar scrolling, mobile dashboard fit, and robust fast-tab navigation.
 1. **Public landing page and guest preview** — public StudyOS welcome page, sign-in/account-creation entry points, and isolated sample-data demo at `/demo`.
 
 ## Completed
