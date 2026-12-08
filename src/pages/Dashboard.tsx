@@ -86,11 +86,11 @@ function LiquidGlassDashboard() {
   const weekMax = Math.max(...weekChart.map((day) => day.minutes), 30);
 
   return (
-    <div className="animate-fade-in space-y-6 pb-24 md:space-y-7 md:pb-8">
+    <div className="animate-fade-in space-y-4 pb-16 sm:space-y-6 md:space-y-7 md:pb-0">
       <section className="flex flex-col gap-5 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays className="h-4 w-4 text-primary" />{format(new Date(), "EEEE, MMMM d, yyyy")}</p>
-          <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">Welcome back, <span className="text-primary">{firstName}</span></h1>
+          <h1 className="mt-2 font-display text-2xl font-extrabold sm:text-4xl">Welcome back, <span className="text-primary">{firstName}</span></h1>
           <p className="mt-2 text-sm text-muted-foreground">Keep going. Your next good study session starts here.</p>
         </div>
         <Button asChild className="h-12 rounded-full px-5 shadow-lg shadow-primary/25 sm:w-auto">
@@ -193,7 +193,7 @@ function LiquidGlassDashboard() {
 
 function ProgressStat({ icon: Icon, label, value, suffix, note, accent }: { icon: typeof Flame; label: string; value: number; suffix?: string; note?: string; accent: string }) {
   return (
-    <div className="dashboard-stat surface min-h-[112px] p-3.5 sm:p-4">
+    <div className="dashboard-stat surface min-h-[104px] p-3 sm:min-h-[128px] sm:p-4">
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10"><Icon className={`h-4 w-4 ${accent}`} /></span><span>{label}</span></div>
       <div className="mt-3 flex items-baseline gap-1.5">
         <span className="font-display text-2xl font-extrabold">{value}</span>

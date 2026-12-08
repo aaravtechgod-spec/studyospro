@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, xpForLevel } from "@/hooks/useProfile";
-import { useEffect, useState } from "react";
+import { Component, Suspense, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
 import {
   LayoutGrid, Calendar, ListChecks, FileText, Timer, CalendarDays,
   GraduationCap, Layers, Bot, Trophy, BarChart3, Settings, LogOut, Menu, Sparkles, Command as CommandIcon,
@@ -48,7 +48,6 @@ export default function AppLayout() {
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const { user, signOut } = useAuth();
   const { data: profile } = useProfile();
-  const { mode, setUiMode } = useUiMode();
   const xp = profile?.xp ?? 0;
   const level = profile?.level ?? 1;
   const xpThis = xp - xpForLevel(level - 1);
@@ -56,17 +55,13 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const pct = Math.min(100, Math.round((xpThis / xpNeed) * 100));
 
   return (
-    <div className="flex flex-col h-full py-5">
+    <div className="flex h-full min-h-0 flex-col py-5">
       <div className="px-5 pb-4 border-b border-border/70 mb-3">
         <h1 className="font-display text-xl font-extrabold">
           Study<span className="text-primary">OS</span>
           <span className="ml-2 inline-block bg-primary/10 text-primary text-[9px] font-bold px-1.5 py-0.5 rounded align-middle">PRO</span>
         </h1>
         <p className="text-[10px] text-muted-foreground mt-1">Your space to learn</p>
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-full border border-border/70 bg-surface-2/70 p-1" aria-label="Appearance">
-          <Button type="button" size="sm" variant={mode === "current" ? "default" : "ghost"} className="h-8 rounded-full px-2 text-[10px]" aria-pressed={mode === "current"} onClick={() => setUiMode("current")}>Current UI</Button>
-          <Button type="button" size="sm" variant={mode === "liquid-glass" ? "default" : "ghost"} className="h-8 rounded-full px-2 text-[10px]" aria-pressed={mode === "liquid-glass"} onClick={() => setUiMode("liquid-glass")}>Liquid Glass</Button>
-        </div>
       </div>
 
       <div className="mx-3 mb-3 px-3 py-3 bg-surface-2/70 rounded-lg border border-border/70">
@@ -83,7 +78,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </div>
 
-      <nav className="flex-1 px-3 overflow-y-auto" aria-label="Main navigation">
+      <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3" aria-label="Main navigation">
         {["Home", "Study", "Learn", "Progress"].map((section) => {
           const sectionItems = navItems.filter((item) => item.section === section);
           return (
@@ -145,6 +140,7 @@ function AppLayoutInner() {
   const { sidebarOpen, openSidebar, setContext } = useCoachChat();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [routeAttempt, setRouteAttempt] = useState(0);
   useTimeTracker(!!user && !loading);
   useTheme(); // ensures the html.light class reflects profile.theme
 
@@ -171,9 +167,9 @@ function AppLayoutInner() {
   const showCoachLauncher = COACH_ROUTES.some(r => location.pathname === r || location.pathname.startsWith(r + "/"));
 
   return (
-    <div className={`glass-app flex min-h-screen w-full bg-background ${mode === "liquid-glass" ? "glass-active" : ""}`}>
+    <div className={`glass-app flex h-screen min-h-0 w-full supports-[height:100dvh]:h-[100dvh] overflow-hidden bg-background ${mode === "liquid-glass" ? "glass-active" : ""}`}>
       {/* Desktop sidebar */}
-      <aside className={`glass-sidebar hidden lg:flex flex-col w-[248px] shrink-0 bg-surface/75 border-r border-border/70 backdrop-blur-2xl overflow-y-auto ${mode === "liquid-glass" ? "m-3 rounded-[28px] border" : ""}`}>
+      <aside className={`glass-sidebar hidden h-full min-h-0 w-[248px] shrink-0 flex-col bg-surface/75 border-r border-border/70 backdrop-blur-2xl lg:flex ${mode === "liquid-glass" ? "my-3 h-[calc(100%-1.5rem)] rounded-[28px] border" : ""}`}>
         <SidebarBody />
       </aside>
 
@@ -204,8 +200,12 @@ function AppLayoutInner() {
       </header>
 
       {/* Main */}
-      <main className={`flex-1 min-w-0 p-4 sm:p-5 md:p-8 max-w-[1500px] mx-auto w-full pt-[72px] lg:pt-8 ${mode === "liquid-glass" ? "glass-main" : ""}`}>
-        <Outlet />
+      <main className={`h-full min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 pt-[72px] pb-28 sm:p-5 sm:pb-28 md:p-8 md:pb-28 lg:pt-8 lg:pb-8 max-w-[1500px] mx-auto w-full ${mode === "liquid-glass" ? "glass-main" : ""}`}>
+        <RouteErrorBoundary key={`${location.pathname}:${routeAttempt}`} onRetry={() => setRouteAttempt((attempt) => attempt + 1)}>
+          <Suspense fallback={<RouteLoading />}>
+            <Outlet />
+          </Suspense>
+        </RouteErrorBoundary>
       </main>
 
       {mode === "liquid-glass" && (
@@ -250,4 +250,33 @@ function AppLayoutInner() {
 // but we also force re-render via location change.
 function MobileSidebarBody({ onNavigate }: { onNavigate: () => void }) {
   return <SidebarBody onNavigate={onNavigate} />;
+}
+
+function RouteLoading() {
+  return <div role="status" aria-live="polite" className="flex min-h-[45vh] items-center justify-center text-sm text-muted-foreground">Opening page…</div>;
+}
+
+class RouteErrorBoundary extends Component<{ children: ReactNode; onRetry: () => void }, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("StudyOS page failed to render", error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div role="alert" className="flex min-h-[45vh] flex-col items-center justify-center gap-3 px-4 text-center">
+          <p className="font-display text-lg font-bold">This page couldn’t open.</p>
+          <p className="text-sm text-muted-foreground">Your other pages are still available.</p>
+          <Button type="button" variant="outline" onClick={this.props.onRetry}>Try again</Button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
