@@ -103,7 +103,7 @@ function LiquidGlassDashboard() {
         <ProgressStat icon={Clock3} label="Focus today" value={focusToday} suffix="min" accent="text-primary" />
         <ProgressStat icon={CalendarDays} label="Due this week" value={weekTasks} note={`${todayTasks} due today`} accent="text-info" />
         <ProgressStat icon={Layers} label="Ready to review" value={dueCards} note="flashcards" accent="text-xp" />
-        <ProgressStat icon={Calendar} label="Coming up" value={events.length} note="Scheduled events" accent="text-success" />
+        <ProgressStat icon={Calendar} label="Coming up" value={events.length} note="Scheduled events" accent="text-success" className="col-span-2 sm:col-span-1" />
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[1.12fr_0.88fr]">
@@ -191,9 +191,9 @@ function LiquidGlassDashboard() {
   );
 }
 
-function ProgressStat({ icon: Icon, label, value, suffix, note, accent }: { icon: typeof Flame; label: string; value: number; suffix?: string; note?: string; accent: string }) {
+function ProgressStat({ icon: Icon, label, value, suffix, note, accent, className = "" }: { icon: typeof Flame; label: string; value: number; suffix?: string; note?: string; accent: string; className?: string }) {
   return (
-    <div className="dashboard-stat surface min-h-[104px] p-3 sm:min-h-[128px] sm:p-4">
+    <div className={`dashboard-stat surface min-h-[104px] p-3 sm:min-h-[128px] sm:p-4 ${className}`}>
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10"><Icon className={`h-4 w-4 ${accent}`} /></span><span>{label}</span></div>
       <div className="mt-3 flex items-baseline gap-1.5">
         <span className="font-display text-2xl font-extrabold">{value}</span>
