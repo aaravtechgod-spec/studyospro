@@ -1,10 +1,10 @@
 # Roadmap
 
 ## In progress
-2. **App responsiveness and dashboard reliability** — independent sidebar scrolling, mobile dashboard fit, and robust fast-tab navigation.
 1. **Public landing page and guest preview** — public StudyOS welcome page, sign-in/account-creation entry points, and isolated sample-data demo at `/demo`.
 
 ## Completed
+**App responsiveness and dashboard reliability** — removed the sidebar mode switch, isolated sidebar scrolling, improved mobile dashboard fit, and stabilized rapid tab-to-dashboard navigation.
 9. **StudyOS Liquid Glass redesign** — applied the bright glass theme across existing screens, added responsive navigation and dashboard progress, and verified the persistent Current UI switch.
 8. **StudyOS clean glass redesign** — refreshed the shared navigation and Dashboard while preserving study workflows.
 6. **PWA installability** — manifest-only home-screen setup, StudyOS icons, and browser metadata verified; publish required for the live site.
