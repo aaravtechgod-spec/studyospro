@@ -1,5 +1,10 @@
 # Roadmap
 
+## User-agreed upgrade sequence
+1. **Ambient focus sounds in the Study Timer** — procedural soundscapes, volume control, and timer sync. In progress.
+2. **Liquid Glass on secondary tabs** — Notes, Tasks, Flashcards, Schedule, and Analytics.
+3. **Public landing page and guest preview** — connect the prepared public welcome and sample demo pages.
+
 ## In progress
 1. **Public landing page and guest preview** — public StudyOS welcome page, sign-in/account-creation entry points, and isolated sample-data demo at `/demo`.
 
