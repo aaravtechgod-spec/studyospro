@@ -4,15 +4,39 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAwardXp } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Play, Pause, RotateCcw, Plus, Trash2, Bell, BellOff, Repeat, Timer as TimerIcon, Watch, Flag } from "lucide-react";
+import { Play, Pause, RotateCcw, Plus, Trash2, Bell, BellOff, Repeat, Timer as TimerIcon, Watch, Flag, AudioLines, Volume2, VolumeX, Headphones } from "lucide-react";
 import { toast } from "sonner";
 import { format, startOfDay, endOfDay } from "date-fns";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AMBIENT_SOUND_OPTIONS, AmbientAudioEngine, clampAmbientVolume, isAmbientAudioSupported, type AmbientSoundId } from "@/lib/ambientAudio";
 
 type Preset = { label: string; min: number; type: "focus" | "break"; id?: string };
 type SavedTimerState = { userId: string; label: string; min: number; type: Preset["type"]; secondsLeft: number; running: boolean; endsAt: number | null; startedAt: string | null };
 type SavedStopwatchState = { userId: string; elapsedMs: number; runningSince: number | null; startedAt?: string | null };
 const TIMER_STATE_KEY = "studyos:timer-state-v1";
 const STOPWATCH_STATE_KEY = "studyos:stopwatch-state-v1";
+const AMBIENT_SETTINGS_KEY = "studyos:ambient-settings-v1";
+type AmbientSettings = { sound: AmbientSoundId; volume: number; autoSync: boolean };
+
+function readAmbientSettings(): AmbientSettings {
+  const fallback: AmbientSettings = { sound: "brown-noise", volume: 25, autoSync: true };
+  try {
+    const saved = JSON.parse(localStorage.getItem(AMBIENT_SETTINGS_KEY) ?? "null") as Partial<AmbientSettings> | null;
+    const sound = AMBIENT_SOUND_OPTIONS.some(option => option.id === saved?.sound)
+      ? saved?.sound as AmbientSoundId
+      : fallback.sound;
+    return {
+      sound,
+      volume: clampAmbientVolume(typeof saved?.volume === "number" ? saved.volume : fallback.volume),
+      autoSync: typeof saved?.autoSync === "boolean" ? saved.autoSync : fallback.autoSync,
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 function readSavedState<T extends { userId: string }>(key: string, userId?: string): T | null {
   if (!userId) return null;
@@ -63,10 +87,51 @@ export default function Timer() {
   const [notify, setNotify] = useState(false);
   const [customMin, setCustomMin] = useState(30);
   const [presetLabel, setPresetLabel] = useState("");
+  const [ambientSettings, setAmbientSettings] = useState(readAmbientSettings);
+  const [ambientPlaying, setAmbientPlaying] = useState(false);
+  const ambientEngineRef = useRef<AmbientAudioEngine | null>(null);
+  const ambientSettingsRef = useRef(ambientSettings);
+  ambientSettingsRef.current = ambientSettings;
   const intervalRef = useRef<number | null>(null);
   const timerEndRef = useRef<number | null>(restoredTimerRunning ? savedTimer?.endsAt ?? null : null);
   const timerStartedAtRef = useRef<string | null>(savedTimer?.startedAt ?? null);
   const completeRef = useRef<() => void>(() => {});
+
+  const startAmbient = async () => {
+    const engine = ambientEngineRef.current ?? (ambientEngineRef.current = new AmbientAudioEngine());
+    await engine.start(ambientSettingsRef.current.sound, ambientSettingsRef.current.volume);
+    setAmbientPlaying(true);
+  };
+  const stopAmbient = () => {
+    ambientEngineRef.current?.stop();
+    setAmbientPlaying(false);
+  };
+  const syncAmbientWithTimer = (shouldPlay: boolean) => {
+    if (!ambientSettingsRef.current.autoSync) return;
+    if (shouldPlay) {
+      void startAmbient().catch(() => {
+        setAmbientPlaying(false);
+        toast.error("Ambient audio could not start in this browser");
+      });
+    } else {
+      stopAmbient();
+    }
+  };
+
+  useEffect(() => {
+    try { localStorage.setItem(AMBIENT_SETTINGS_KEY, JSON.stringify(ambientSettings)); } catch { /* storage unavailable */ }
+  }, [ambientSettings]);
+
+  useEffect(() => {
+    ambientEngineRef.current?.setVolume(ambientSettings.volume);
+  }, [ambientSettings.volume]);
+
+  useEffect(() => () => {
+    const engine = ambientEngineRef.current;
+    if (!engine) return;
+    engine.stop();
+    window.setTimeout(() => engine.dispose(), 500);
+  }, []);
 
   // Stopwatch state
   const [mode, setMode] = useState<"timer" | "stopwatch">("timer");
@@ -220,6 +285,7 @@ export default function Timer() {
       if (remaining === 0) {
         timerEndRef.current = null;
         setRunning(false);
+        syncAmbientWithTimer(false);
         completeRef.current();
       }
     };
@@ -286,6 +352,7 @@ export default function Timer() {
         setSecondsLeft(next.min * 60);
         timerStartedAtRef.current = null;
         timerEndRef.current = Date.now() + next.min * 60_000;
+        syncAmbientWithTimer(false);
         setRunning(true);
       } else {
         timerStartedAtRef.current = null;
@@ -300,6 +367,7 @@ export default function Timer() {
         setSecondsLeft(focus.min * 60);
         timerStartedAtRef.current = new Date().toISOString();
         timerEndRef.current = Date.now() + focus.min * 60_000;
+        syncAmbientWithTimer(true);
         setRunning(true);
       } else {
         try { localStorage.removeItem(TIMER_STATE_KEY); } catch { /* storage unavailable */ }
@@ -318,10 +386,12 @@ export default function Timer() {
       timerEndRef.current = null;
       setSecondsLeft(remaining);
       setRunning(false);
+      if (mode === "timer") syncAmbientWithTimer(false);
     } else if (secondsLeft > 0) {
       timerStartedAtRef.current ??= new Date().toISOString();
       timerEndRef.current = Date.now() + secondsLeft * 1000;
       setRunning(true);
+      if (mode === "timer") syncAmbientWithTimer(selected.type === "focus");
     }
   };
 
@@ -331,6 +401,7 @@ export default function Timer() {
     timerStartedAtRef.current = null;
     setSelected(p);
     setSecondsLeft(p.min * 60);
+    syncAmbientWithTimer(false);
   };
 
   const useCustom = () => {
@@ -360,12 +431,43 @@ export default function Timer() {
     timerEndRef.current = null;
     timerStartedAtRef.current = null;
     setSecondsLeft(selected.min * 60);
+    syncAmbientWithTimer(false);
   };
   const toggleNotify = async () => {
     if (!notify && "Notification" in window) {
       const p = await Notification.requestPermission();
       if (p === "granted") { setNotify(true); toast.success("Notifications on"); } else toast.error("Permission denied");
     } else setNotify(false);
+  };
+
+  const changeAmbientSound = (sound: AmbientSoundId) => {
+    setAmbientSettings(current => ({ ...current, sound }));
+    if (ambientPlaying) {
+      void ambientEngineRef.current?.start(sound, ambientSettingsRef.current.volume)
+        .then(() => setAmbientPlaying(true))
+        .catch(() => toast.error("Ambient audio could not start in this browser"));
+    }
+  };
+
+  const toggleAmbient = () => {
+    if (ambientPlaying) {
+      stopAmbient();
+      return;
+    }
+    void startAmbient().catch(() => {
+      setAmbientPlaying(false);
+      toast.error("Ambient audio could not start in this browser");
+    });
+  };
+
+  const changeAutoSync = (autoSync: boolean) => {
+    setAmbientSettings(current => ({ ...current, autoSync }));
+    if (autoSync && mode === "timer" && running && selected.type === "focus") {
+      void startAmbient().catch(() => {
+        setAmbientPlaying(false);
+        toast.error("Ambient audio could not start in this browser");
+      });
+    }
   };
 
   const m = Math.floor(secondsLeft / 60);
@@ -585,6 +687,86 @@ export default function Timer() {
               {(subjects as any[]).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </div>
+
+          <section className="surface p-4 space-y-4" aria-label="Ambient sound controls">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <AudioLines className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold">Focus ambience</h3>
+                  <p className="truncate text-xs text-muted-foreground" aria-live="polite">
+                    {ambientPlaying ? `Playing · ${AMBIENT_SOUND_OPTIONS.find(option => option.id === ambientSettings.sound)?.label}` : "Sound off"}
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant={ambientPlaying ? "default" : "outline"}
+                size="icon"
+                aria-label={ambientPlaying ? "Stop ambient sound" : "Play ambient sound"}
+                title={ambientPlaying ? "Stop ambient sound" : "Play ambient sound"}
+                onClick={toggleAmbient}
+                disabled={!isAmbientAudioSupported()}
+              >
+                {ambientPlaying ? <VolumeX /> : <Volume2 />}
+              </Button>
+            </div>
+
+            {!isAmbientAudioSupported() && (
+              <p className="text-xs text-muted-foreground">Ambient sound is not supported in this browser.</p>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="ambient-sound" className="text-xs text-muted-foreground">Soundscape</Label>
+              <Select value={ambientSettings.sound} onValueChange={value => changeAmbientSound(value as AmbientSoundId)}>
+                <SelectTrigger id="ambient-sound" aria-label="Ambient soundscape" className="h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {AMBIENT_SOUND_OPTIONS.map(option => (
+                    <SelectItem key={option.id} value={option.id}>{option.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {ambientSettings.sound === "binaural-alpha" && (
+                <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                  <Headphones className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  Headphones let each ear hear a slightly different tone; stop if uncomfortable.
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="ambient-volume" className="text-xs text-muted-foreground">Volume</Label>
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">{ambientSettings.volume}%</span>
+              </div>
+              <Slider
+                id="ambient-volume"
+                aria-label="Ambient volume"
+                min={0}
+                max={100}
+                step={1}
+                value={[ambientSettings.volume]}
+                onValueChange={([volume]) => setAmbientSettings(current => ({ ...current, volume: clampAmbientVolume(volume ?? current.volume) }))}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+              <div>
+                <Label htmlFor="ambient-auto-sync" className="text-sm font-medium">Sync with focus timer</Label>
+                <p className="mt-0.5 text-xs text-muted-foreground">Play on start, fade on pause or finish</p>
+              </div>
+              <Switch
+                id="ambient-auto-sync"
+                aria-label="Sync ambient sound with focus timer"
+                checked={ambientSettings.autoSync}
+                onCheckedChange={changeAutoSync}
+              />
+            </div>
+          </section>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 # Roadmap
 
 ## User-agreed upgrade sequence
-1. **Ambient focus sounds in the Study Timer** — procedural soundscapes, volume control, and timer sync. In progress.
+1. **Ambient focus sounds in the Study Timer** — procedural soundscapes, volume control, and timer sync. In progress; implementation added, verification pending.
 2. **Liquid Glass on secondary tabs** — Notes, Tasks, Flashcards, Schedule, and Analytics.
 3. **Public landing page and guest preview** — connect the prepared public welcome and sample demo pages.
 

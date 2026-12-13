@@ -10,6 +10,11 @@ export type AmbientSoundId = (typeof AMBIENT_SOUND_OPTIONS)[number]["id"];
 export const clampAmbientVolume = (volume: number) =>
   Number.isFinite(volume) ? Math.round(Math.max(0, Math.min(100, volume))) : 0;
 
+export const isAmbientAudioSupported = () => typeof window !== "undefined" && Boolean(
+  window.AudioContext
+  ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext,
+);
+
 type NoiseColor = "pink" | "brown";
 
 export class AmbientAudioEngine {
@@ -18,6 +23,10 @@ export class AmbientAudioEngine {
   private nodes: AudioNode[] = [];
   private sources: AudioScheduledSourceNode[] = [];
   private soundLevel = 0.25;
+
+  get isSupported() {
+    return isAmbientAudioSupported();
+  }
 
   private getContext() {
     if (this.context) return this.context;
@@ -180,7 +189,7 @@ export class AmbientAudioEngine {
   }
 
   private targetVolume(volume: number) {
-    return Math.max(0.0001, (clampAmbientVolume(volume) / 100) * this.soundLevel);
+    return (clampAmbientVolume(volume) / 100) * this.soundLevel;
   }
 
   setVolume(volume: number) {
