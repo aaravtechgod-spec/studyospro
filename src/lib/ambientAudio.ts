@@ -2,6 +2,7 @@ export const AMBIENT_SOUND_OPTIONS = [
   { id: "brown-noise", label: "Brown noise", detail: "Low, steady noise for a softer background" },
   { id: "gentle-rain", label: "Gentle rain", detail: "Soft filtered rain-like noise" },
   { id: "binaural-alpha", label: "Binaural alpha · 10 Hz", detail: "A quiet stereo tone; headphones recommended" },
+  { id: "binaural-gamma", label: "Binaural gamma · 40 Hz", detail: "A quiet stereo tone; headphones recommended" },
   { id: "cafe", label: "Café ambience", detail: "Warm, low simulated room murmur" },
 ] as const;
 
@@ -158,7 +159,7 @@ export class AmbientAudioEngine {
       this.nodes.push(lfo, modulation);
       this.sources.push(lfo);
       lfo.start();
-    } else {
+    } else if (sound === "binaural-alpha" || sound === "binaural-gamma") {
       this.soundLevel = 0.12;
       const merger = context.createChannelMerger(2);
       merger.connect(master);
@@ -170,7 +171,7 @@ export class AmbientAudioEngine {
       left.type = "sine";
       right.type = "sine";
       left.frequency.value = 220;
-      right.frequency.value = 230;
+      right.frequency.value = sound === "binaural-alpha" ? 230 : 260;
       leftGain.gain.value = 0.35;
       rightGain.gain.value = 0.35;
       left.connect(leftGain);

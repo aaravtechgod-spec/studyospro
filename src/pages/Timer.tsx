@@ -10,6 +10,7 @@ import { format, startOfDay, endOfDay } from "date-fns";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AMBIENT_SOUND_OPTIONS, AmbientAudioEngine, clampAmbientVolume, isAmbientAudioSupported, type AmbientSoundId } from "@/lib/ambientAudio";
 
@@ -730,7 +731,7 @@ export default function Timer() {
                   ))}
                 </SelectContent>
               </Select>
-              {ambientSettings.sound === "binaural-alpha" && (
+              {ambientSettings.sound.startsWith("binaural-") && (
                 <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                   <Headphones className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   Headphones let each ear hear a slightly different tone; stop if uncomfortable.

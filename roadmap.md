@@ -1,15 +1,16 @@
 # Roadmap
 
 ## User-agreed upgrade sequence
-1. **Ambient focus sounds in the Study Timer** — procedural soundscapes, volume control, and timer sync. In progress; implementation added, verification pending.
-2. **Liquid Glass on secondary tabs** — Notes, Tasks, Flashcards, Schedule, and Analytics.
-3. **Public landing page and guest preview** — connect the prepared public welcome and sample demo pages.
+1. **Ambient focus sounds in the Study Timer** — procedural soundscapes, volume control, and timer sync. Complete.
+2. **Liquid Glass on secondary tabs** — Notes, Tasks, Flashcards, Schedule, and Analytics. Next.
+3. **Public landing page and guest preview** — connect the prepared public welcome and sample demo pages after step 2.
 
 ## In progress
-1. **Public landing page and guest preview** — public StudyOS welcome page, sign-in/account-creation entry points, and isolated sample-data demo at `/demo`.
+1. **Liquid Glass on secondary tabs** — extend the existing theme to Notes, Tasks, Flashcards, Schedule, and Analytics.
 
 ## Completed
 **App responsiveness and dashboard reliability** — removed the sidebar mode switch, isolated sidebar scrolling, improved mobile dashboard fit, and stabilized rapid tab-to-dashboard navigation.
+**Timer ambient focus audio** — added four generated soundscapes, persistent volume/sound preferences, timer sync, and controls for manual playback.
 9. **StudyOS Liquid Glass redesign** — applied the bright glass theme across existing screens, added responsive navigation and dashboard progress, and verified the persistent Current UI switch.
 8. **StudyOS clean glass redesign** — refreshed the shared navigation and Dashboard while preserving study workflows.
 6. **PWA installability** — manifest-only home-screen setup, StudyOS icons, and browser metadata verified; publish required for the live site.
